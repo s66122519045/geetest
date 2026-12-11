@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Gee solar – ตัวช่วยกรอกเอกสาร</title>
+<meta name="claude:search" content="Gee solar document filler. Open a PDF or image form, click on the dotted lines to type, or let AI find the blanks and checkboxes and fill them from one pasted text. Save work and reusable templates in the browser, then download as PDF.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun&family=Prompt:wght@500;600&family=Kanit&family=Noto+Sans+Thai&family=Noto+Serif+Thai&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f1f4fa;--card:#fff;--ink:#0f172a;--mut:#64748b;--acc:#f59e0b;--acc2:#ea580c;--line:#e2e8f0;--soft:#f8fafc;--sh:0 1px 2px #0f172a10,0 10px 28px #0f172a14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#151b30;--ink:#e6eaf5;--mut:#94a3b8;--line:#27304a;--soft:#1b2340;--sh:0 10px 28px #0006}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#151b30;--ink:#e6eaf5;--mut:#94a3b8;--line:#27304a;--soft:#1b2340;--sh:0 10px 28px #0006}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;font-size:16px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:30px;height:30px}
+.brand b{font:600 20px Prompt,Sarabun,sans-serif;letter-spacing:.2px}.brand b span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{color:var(--mut);margin-left:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 16px 10px}
+.grp{display:flex;gap:6px;align-items:center;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.btn,.lbl,.bar select,.bar input[type=number]{font-size:14.5px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;transition:.15s}
+.btn:hover,.lbl:hover{border-color:var(--acc);transform:translateY(-1px)}
+.btn.pri,.pri{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;border-color:transparent!important;color:#fff!important;font-weight:600;box-shadow:0 4px 12px #ea580c44}
+.btn.wide{width:100%;margin:6px 0}.btn.sm{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:wait}
+.bar input[type=number]{width:64px;cursor:text}.bar input[type=color]{width:36px;height:34px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+#app{display:flex;align-items:flex-start}
+#panel{width:350px;flex:none;position:sticky;top:112px;max-height:calc(100vh - 124px);overflow:auto;margin:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:14px}
+#stage{flex:1;min-width:0;padding:12px 0 70px;display:flex;flex-direction:column;align-items:center;gap:18px;zoom:var(--z,1)}
+@media(max-width:899px){#app{flex-direction:column}#panel{width:auto;position:static;max-height:56vh;margin:10px}#stage{width:100%}}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;cursor:pointer;color:var(--mut);font-weight:600}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0001}
+.step{display:flex;gap:10px;margin:0 0 12px}.step>span{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.step>div{flex:1;min-width:0}.step b{display:block}.step p,.tip{margin:2px 0 0;color:var(--mut);font-size:13px}
+#st{font-size:13px;color:var(--mut);min-height:16px}
+#free,#docName{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--soft);resize:vertical}
+#free{min-height:76px;margin:6px 0 2px}
+#free:focus,#docName:focus,.f input[type=text]:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+.fh{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px}
+.f{margin:8px 0;position:relative;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.f label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;padding-right:26px}
+.f input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:15.5px}
+.f.ck{display:flex;gap:10px;align-items:center}.f.ck input{width:20px;height:20px;accent-color:var(--acc2)}.f.ck label{margin:0;color:var(--ink);font-size:15px;cursor:pointer}
+.f .x{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:6px}.f .x:hover{background:var(--line)}
+.f.none{opacity:.45}.hide-none .f.none{display:none}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0;color:var(--mut)}
+.sv{margin:8px 0;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:8px}
+.sv div{flex:1;min-width:0}.sv b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv small{color:var(--mut)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#f59e0b2a;color:var(--acc2);margin-left:4px}
+.page{position:relative;width:800px;background:#fff;box-shadow:var(--sh);border-radius:3px}
+.page canvas{display:block;width:100%}
+.typing .page{cursor:text}
+.it{position:absolute;outline:1px dashed transparent;border-radius:3px}
+.it.sel{outline-color:var(--acc);outline-width:2px}
+.it.t{padding:2px;line-height:1.3;white-space:pre;min-width:20px;min-height:1.3em;color:#000}
+.it.t span{display:inline-block;min-width:40px}.it.t span:empty::before{content:attr(data-ph);color:#9aa1ab}
+.it.c{background:#fff;resize:both;overflow:hidden;min-width:20px;min-height:12px}.it.c.sel{background:#fffbe8}
+.h{position:absolute;left:-1px;top:-22px;width:24px;height:22px;background:var(--acc);color:#fff;border-radius:7px 7px 0 0;font-size:13px;text-align:center;line-height:22px;cursor:move;display:none;touch-action:none;user-select:none}
+.it.sel .h{display:block}
+.ghost{position:absolute;pointer-events:none;height:26px;border:2px dashed var(--acc);border-radius:8px;background:#f59e0b24;animation:pl .9s infinite alternate}
+@keyframes pl{to{background:#f59e0b55}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="top">
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><circle cx="16" cy="16" r="7" fill="url(#g)"/><g stroke="url(#g)" stroke-width="2.4" stroke-linecap="round"><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3"/></g></svg><b>Gee <span>solar</span></b><small>ตัวช่วยกรอกเอกสาร</small></div>
+  <button id="saveTop" class="btn">💾 บันทึกงาน</button>
+</header>
+<div class="bar">
+  <div class="grp"><label class="lbl" style="cursor:pointer">📂 เปิดไฟล์<input id="file" type="file" accept="application/pdf,image/*" hidden></label><button class="btn" id="blank">📄 หน้าเปล่า</button></div>
+  <div class="grp"><button class="btn" id="addT">＋ ข้อความ</button><button class="btn" id="addC" title="กล่องสีขาวปิดทับข้อความเดิม">▭ ปิดทับ</button><button id="tm" class="btn pri" title="คลิกบนเอกสารตรงเส้นประเพื่อพิมพ์ได้เลย ไม่ใช้ AI">✎ คลิกเพื่อพิมพ์: เปิด</button></div>
+  <div class="grp"><select id="font"></select><input id="size" type="number" min="6" max="200" value="16"><button class="btn" id="bold"><b>B</b></button><input id="color" type="color" value="#000000"><button class="btn" id="all" title="ใช้ฟอนต์/ขนาด/สีนี้กับทุกช่องที่กรอกจากรายการ">ใช้กับทุกช่อง</button><button class="btn" id="del">🗑</button></div>
+  <button id="dl" class="btn pri">⬇ ดาวน์โหลด PDF</button>
+</div>
+</div>
+<div id="app">
+  <aside id="panel">
+    <div class="tabs"><button id="t1" class="on">✨ กรอกเอกสาร</button><button id="t2">📁 งานของฉัน</button></div>
+    <section id="p1">
+      <div class="step"><span>1</span><div><b>เปิดเอกสาร</b><p>กด “เปิดไฟล์” ด้านบน รองรับ PDF และรูปภาพ</p></div></div>
+      <div class="step"><span>2</span><div><b>ให้ AI หาช่องที่ต้องกรอก</b><button id="scan" class="btn pri wide">🤖 ให้ AI อ่านช่องกรอก</button><div id="st"></div></div></div>
+      <div id="auto" hidden><div class="step"><span>3</span><div><b>พิมพ์ข้อมูลรวม แล้วให้ AI แยกใส่</b><textarea id="free" placeholder="เช่น นายสมชาย ใจดี โทร 081-234-5678 อีเมล somchai@mail.com ที่อยู่ ..."></textarea><button id="fill" class="btn pri wide">✨ กรอกให้อัตโนมัติ</button></div></div></div>
+      <div class="fh"><b>ช่องในเอกสาร</b><button id="hideN" class="btn sm" hidden>👁 ซ่อนช่องที่ไม่มีข้อมูล</button></div>
+      <div id="fields"></div>
+      <p class="tip">ไม่ต้องใช้ AI ก็ได้ คลิกบนเอกสารตรงเส้นประเพื่อพิมพ์ได้เลย</p>
+    </section>
+    <section id="p2" hidden>
+      <input id="docName" placeholder="ชื่องาน เช่น สัญญาโซลาร์ คุณสมชาย">
+      <label class="chk"><input type="checkbox" id="tplChk"><span>เก็บเป็นแม่แบบ (ล้างข้อมูลที่กรอก ตำแหน่งช่องยังอยู่ เปิดใช้ซ้ำได้โดยไม่ต้องเรียก AI)</span></label>
+      <button id="saveBtn" class="btn pri wide">💾 บันทึก</button>
+      <div id="saved"></div>
+      <p class="tip">งานเก็บไว้ในเบราว์เซอร์เครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์งานจะหาย</p>
+    </section>
+  </aside>
+  <main id="stage"><div style="color:var(--mut);padding:50px 20px;text-align:center">เปิดไฟล์ PDF หรือรูปภาพ แล้วคลิกบนเอกสารตรงเส้นประเพื่อพิมพ์ได้เลย</div></main>
+</div>
+<div id="toast"></div>
+<script>
+const W=800,S=2,$=id=>document.getElementById(id);
+const FONTS=["TH Sarabun New","Sarabun","Prompt","Kanit","Noto Sans Thai","Noto Serif Thai","Arial","Times New Roman"];
+const stack=f=>`"${f}",Sarabun,sans-serif`;
+$("font").innerHTML=FONTS.map(f=>`<option value="${f}" style="font-family:${stack(f)}">${f}</option>`).join("");
+$("font").value="Sarabun";
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let pages=[],sel=null,zoom=1,fields=[],sample=null,dls=null,curId=null,ghost=null;
+const stage=$("stage");
+function fit(){zoom=Math.min(1,((innerWidth>=900?innerWidth-380:innerWidth)-16)/W);stage.style.setProperty("--z",zoom)}
+addEventListener("resize",fit);fit();
+if(window.claude&&claude.use){claude.use("sample").then(x=>sample=x).catch(()=>{});claude.use("downloads").then(x=>dls=x).catch(()=>{})}
+
+function addPage(src,w,h){
+  const pi=pages.length;
+  const hh=Math.round(W*h/w),cv=document.createElement("canvas");
+  cv.width=W*S;cv.height=hh*S;
+  const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+  if(src)ctx.drawImage(src,0,0,cv.width,cv.height);
+  const el=document.createElement("div");el.className="page";el.style.height=hh+"px";
+  el.appendChild(cv);stage.appendChild(el);
+  el.addEventListener("pointerdown",e=>{
+    if(e.target!==el&&e.target!==cv)return;
+    select(null);if(!typeOn)return;
+    const r=el.getBoundingClientRect();addAt(pi,(e.clientX-r.left)/zoom,(e.clientY-r.top)/zoom);
+  });
+  pages.push({el,cv,h:hh});
+}
+function reset(){stage.innerHTML="";pages=[];sel=null;fields=[];curId=null;ghost=null;$("fields").innerHTML="";$("auto").hidden=true;$("hideN").hidden=true;$("st").textContent=""}
+$("blank").onclick=()=>{reset();addPage(null,595,842)};
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;reset();$("docName").value=f.name.replace(/\.[^.]+$/,"");
+  try{
+    if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
+      const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(let i=1;i<=pdf.numPages;i++){
+        const p=await pdf.getPage(i),b=p.getViewport({scale:1}),vp=p.getViewport({scale:W*S/b.width});
+        const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+        await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+        addPage(c,c.width,c.height);
+      }
+    }else{
+      const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
+      addPage(img,img.naturalWidth,img.naturalHeight);
+    }
+  }catch(err){alert("เปิดไฟล์ไม่สำเร็จ ลองไฟล์อื่นดูนะ")}
+  e.target.value="";
+};
+
+function select(it){
+  if(sel)sel.classList.remove("sel");
+  sel=it;if(!it)return;
+  it.classList.add("sel");
+  if(it.classList.contains("t")){$("font").value=it.dataset.font;$("size").value=it.dataset.size;$("color").value=it.dataset.color}
+}
+function styleT(it){
+  const d=it.dataset;
+  it.style.fontFamily=stack(d.font);it.style.fontSize=d.size+"px";
+  it.style.color=d.color;it.style.fontWeight=d.bold==="1"?"700":"400";
+}
+function newItem(pg,type,o={}){
+  const it=document.createElement("div");it.className="it "+type;
+  it.style.left=(o.x??60)+"px";it.style.top=(o.y??60+pg.querySelectorAll(".it").length*8)+"px";
+  const h=document.createElement("div");h.className="h";h.textContent="✥";it.appendChild(h);
+  if(type==="t"){
+    const d=it.dataset;d.font=o.font||$("font").value;d.size=o.size||$("size").value;d.color=o.color||$("color").value;d.bold="0";
+    const tx=document.createElement("span");tx.contentEditable="true";tx.textContent=o.empty?"":(o.text??"พิมพ์ข้อความที่นี่");if(o.empty){tx.dataset.ph="พิมพ์ที่นี่";tx.addEventListener("blur",e=>{if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".bar"))return;if(!tx.textContent.trim())it.remove()})}
+    tx.style.outline="none";it.appendChild(tx);styleT(it);
+    tx.addEventListener("focus",()=>select(it));
+    if(o.text===undefined||o.empty)setTimeout(()=>{tx.focus();try{document.execCommand("selectAll")}catch(e){}},0);
+  }else{it.style.width="200px";it.style.height="26px"}
+  it.addEventListener("pointerdown",e=>{if(e.target!==h)select(it)});
+  h.addEventListener("pointerdown",e=>{
+    e.preventDefault();select(it);h.setPointerCapture(e.pointerId);
+    const sx=e.clientX,sy=e.clientY,ox=it.offsetLeft,oy=it.offsetTop;
+    h.onpointermove=m=>{it.style.left=ox+(m.clientX-sx)/zoom+"px";it.style.top=oy+(m.clientY-sy)/zoom+"px"};
+    h.onpointerup=()=>{h.onpointermove=null};
+  });
+  pg.appendChild(it);return it;
+}
+function mk(type){
+  if(!pages.length)$("blank").click();
+  const it=newItem((sel&&sel.parentNode)||pages[0].el,type);select(it);
+}
+function upd(k,v){if(sel&&sel.classList.contains("t")){sel.dataset[k]=v;styleT(sel)}}
+$("addT").onclick=()=>mk("t");$("addC").onclick=()=>mk("c");
+$("font").onchange=e=>upd("font",e.target.value);
+$("size").oninput=e=>upd("size",e.target.value||16);
+$("color").oninput=e=>upd("color",e.target.value);
+$("bold").onclick=()=>{if(sel&&sel.dataset.bold!==undefined)upd("bold",sel.dataset.bold==="1"?"0":"1")};
+$("del").onclick=()=>{if(sel){sel.remove();sel=null}};
+$("all").onclick=()=>{document.querySelectorAll(".it[data-kind=text]").forEach(it=>{
+  it.dataset.font=$("font").value;it.dataset.size=$("size").value;it.dataset.color=$("color").value;styleT(it);
+  recenter(it)})};
+
+/* ---------- AI auto-fill ---------- */
+let typeOn=true;
+$("tm").onclick=()=>{typeOn=!typeOn;$("tm").classList.toggle("pri",typeOn);$("tm").textContent="✎ คลิกเพื่อพิมพ์: "+(typeOn?"เปิด":"ปิด");stage.classList.toggle("typing",typeOn)};
+stage.classList.add("typing");
+function maskOf(pg){
+  if(pg.m)return pg.m;
+  const cv=pg.cv,w=cv.width,h=cv.height,d=cv.getContext("2d").getImageData(0,0,w,h).data,dk=new Uint8Array(w*h);
+  for(let i=0,j=0;i<w*h;i++,j+=4)dk[i]=(d[j]*.3+d[j+1]*.59+d[j+2]*.11)<170?1:0;
+  return pg.m={dk,w,h};
+}
+function detectBoxes(pi){
+  const {dk,w,h}=maskOf(pages[pi]),seen=new Uint8Array(w*h),out=[];
+  for(let y0=0;y0<h;y0++)for(let x0=0;x0<w;x0++){
+    const i0=y0*w+x0;if(!dk[i0]||seen[i0])continue;
+    const st=[i0];seen[i0]=1;let a=x0,b=x0,c=y0,e=y0,n=0;
+    while(st.length){
+      const i=st.pop(),x=i%w,y=(i-x)/w;n++;
+      if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>e)e=y;
+      if(x>0&&dk[i-1]&&!seen[i-1]){seen[i-1]=1;st.push(i-1)}
+      if(x<w-1&&dk[i+1]&&!seen[i+1]){seen[i+1]=1;st.push(i+1)}
+      if(y>0&&dk[i-w]&&!seen[i-w]){seen[i-w]=1;st.push(i-w)}
+      if(y<h-1&&dk[i+w]&&!seen[i+w]){seen[i+w]=1;st.push(i+w)}
+    }
+    const bw=b-a+1,bh=e-c+1;
+    if(bw<16||bw>46||bh<16||bh>46||bw/bh<.85||bw/bh>1.18)continue;
+    const fr=n/(bw*bh);if(fr<.15||fr>.55)continue;
+    let ok=true;
+    for(const side of [0,1,2,3]){
+      let hit=0,tot=side<2?bw:bh;
+      for(let t=0;t<tot;t++)for(let k=0;k<3;k++){
+        const x=side<2?a+t:(side===2?a+k:b-k),y=side<2?(side===0?c+k:e-k):c+t;
+        if(dk[y*w+x]){hit++;break}
+      }
+      if(hit<tot*.8){ok=false;break}
+    }
+    if(ok)out.push({page:pi,cx:(a+b)/2/S,cy:(c+e)/2/S});
+  }
+  return out;
+}
+function detectLines(cv,pi){
+  const {dk,w,h}=maskOf(pages[pi]);
+  const isol=(x,y)=>{for(let dy=4;dy<=7;dy++)for(let dx=-3;dx<=3;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;if(dk[(y-dy)*w+xx]||dk[(y+dy)*w+xx])return false}return true};
+  const raw=[],G=12,MIN=90;
+  for(let y=8;y<h-8;y++){
+    let sx=-1,last=-1,n=0;
+    const fl=()=>{if(sx>=0&&last-sx+1>=MIN&&n/(last-sx+1)>=.15)raw.push({y,x0:sx,x1:last});sx=-1;n=0};
+    for(let x=0;x<w;x++){
+      if(dk[y*w+x]&&isol(x,y)){if(sx<0){sx=x;n=0}last=x;n++}
+      else if(sx>=0&&x-last>G)fl();
+    }
+    fl();
+  }
+  const ls=[];
+  for(const r of raw){
+    const m=ls.find(l=>r.y-l.ye<=3&&r.x0<=l.x1&&r.x1>=l.x0);
+    if(m){m.ye=r.y;m.ys.push(r.y);m.x0=Math.min(m.x0,r.x0);m.x1=Math.max(m.x1,r.x1)}
+    else ls.push({ys:[r.y],ye:r.y,x0:r.x0,x1:r.x1});
+  }
+  return ls.map(l=>({page:pi,y:l.ys.reduce((a,b)=>a+b)/l.ys.length/S,x0:l.x0/S,x1:l.x1/S}));
+}
+function addAt(pi,cx,cy){
+  const pg=pages[pi];if(!pg.lines)pg.lines=detectLines(pg.cv,pi);
+  let best=null,bd=1e9;
+  pg.lines.forEach(l=>{const dd=l.y-cy;if(cx>=l.x0-12&&cx<=l.x1&&dd>=-10&&dd<=24&&Math.abs(dd)<bd){bd=Math.abs(dd);best=l}});
+  const it=newItem(pg.el,"t",{x:best?Math.max(cx-2,best.x0+4):cx-2,y:0,empty:true});
+  const oh=it.offsetHeight||26;
+  it.style.top=(best?best.y-3-.3*(+it.dataset.size)-oh/2:cy-oh/2)+"px";
+  select(it);
+}
+addEventListener("keydown",e=>{
+  if(!sel||!e.key.startsWith("Arrow"))return;
+  const a=document.activeElement;if(a&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;
+  e.preventDefault();const k=e.shiftKey?5:1;
+  if(e.key==="ArrowLeft")sel.style.left=sel.offsetLeft-k+"px";
+  if(e.key==="ArrowRight")sel.style.left=sel.offsetLeft+k+"px";
+  if(e.key==="ArrowUp")sel.style.top=sel.offsetTop-k+"px";
+  if(e.key==="ArrowDown")sel.style.top=sel.offsetTop+k+"px";
+});
+function annotated(pi,lines,boxes){
+  const c=toCanvas(pages[pi].cv,1200),k=1200/W,x=c.getContext("2d");
+  x.font="bold 20px Arial";x.textBaseline="middle";
+  lines.forEach(l=>{const t="L"+l.id,tw=x.measureText(t).width+8,bx=l.x0*k,by=l.y*k-22;
+    x.fillStyle="#e00";x.fillRect(bx,by-10,tw,20);x.fillStyle="#fff";x.fillText(t,bx+4,by)});
+  x.font="bold 16px Arial";
+  boxes.forEach(b=>{const t="B"+b.id,tw=x.measureText(t).width+6,bx=b.cx*k-tw/2,by=b.cy*k-24;
+    x.fillStyle="#06c";x.fillRect(bx,by-8,tw,16);x.fillStyle="#fff";x.fillText(t,bx+3,by)});
+  return c;
+}
+function snapLine(f){
+  const cv=pages[f.page].cv,ctx=cv.getContext("2d");
+  const X=Math.round(f.x/1000*cv.width),Y=Math.round(f.y/1000*cv.height);
+  const x0=Math.max(0,X+10),w=Math.min(300,cv.width-x0),y0=Math.max(0,Y-50),h=Math.min(100,cv.height-y0);
+  if(w<60||h<10)return null;
+  const d=ctx.getImageData(x0,y0,w,h).data,cnt=new Array(h).fill(0);
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=(r*w+c)*4;if(d[i]*.3+d[i+1]*.59+d[i+2]*.11<170)cnt[r]++}
+  let m=0,mi=-1;cnt.forEach((v,i)=>{if(v>m){m=v;mi=i}});
+  if(m<w*.22)return null;
+  let a=mi,b=mi;while(a>0&&cnt[a-1]>=m*.6)a--;while(b<h-1&&cnt[b+1]>=m*.6)b++;
+  return (y0+(a+b)/2)/S;
+}
+function recenter(it){
+  const f=it._f;if(!f||f.type!=="text")return;
+  const base=f.ly!=null?f.ly:f.y/1000*pages[f.page].h;
+  it.style.top=(base-3-.3*(+it.dataset.size)-it.offsetHeight/2)+"px";
+}
+function setField(f,v){
+  f.val=v;if(v&&f.row)f.row.classList.remove("none");
+  const pg=pages[f.page];if(!pg)return;
+  if(f.type==="check"){
+    if(!f.it){f.it=newItem(pg.el,"t",{x:(f.cx!=null?f.cx:f.x/1000*W)-8,y:(f.cy!=null?f.cy:f.y/1000*pg.h)-14,text:"✔",font:"Arial",size:18,color:"#000"});f.it._f=f}
+    f.it.style.display=v?"":"none";return;
+  }
+  if(!f.it){
+    f.it=newItem(pg.el,"t",{x:f.x/1000*W,y:0,text:""});f.it.dataset.kind="text";f.it._f=f;if(f.ly==null)f.ly=snapLine(f);
+  }
+  f.it.querySelector("span").textContent=v||"";
+  f.it.style.display=v?"":"none";
+  if(v)recenter(f.it);
+}
+function hideGhost(){if(ghost){ghost.remove();ghost=null}}
+function showGhost(f){
+  hideGhost();const pg=pages[f.page];if(!pg)return;
+  const g=document.createElement("div");g.className="ghost";
+  const base=f.ly!=null?f.ly:f.y/1000*pg.h;let x,y,w=170;
+  if(f.type==="check"){x=(f.cx!=null?f.cx:f.x/1000*W)-14;y=(f.cy!=null?f.cy:f.y/1000*pg.h)-14;w=28;g.style.height="28px"}
+  else{x=f.it?f.it.offsetLeft:f.x/1000*W;y=f.it?f.it.offsetTop:base-3-.3*(+$("size").value||16)-14}
+  g.style.left=(x-2)+"px";g.style.top=(y-1)+"px";g.style.width=w+"px";
+  pg.el.appendChild(g);ghost=g;g.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function renderFields(){
+  const box=$("fields");box.innerHTML="";
+  fields.forEach((f,idx)=>{
+    const d=document.createElement("div");d.className="f"+(f.type==="check"?" ck":"");
+    const l=document.createElement("label");l.textContent=f.label;
+    const i=document.createElement("input");i.onfocus=()=>showGhost(f);i.onblur=hideGhost;
+    if(f.type==="check"){i.type="checkbox";i.id="fk"+idx;l.htmlFor=i.id;i.checked=!!f.val;i.onchange=()=>setField(f,i.checked);d.append(i,l)}
+    else{i.type="text";i.placeholder="พิมพ์ข้อมูล…";i.value=f.val||"";i.oninput=()=>setField(f,i.value);d.append(l,i)}
+    const x=document.createElement("button");x.className="x";x.textContent="✕";x.title="ลบช่องนี้";
+    x.onclick=()=>{hideGhost();if(f.it)f.it.remove();fields=fields.filter(g=>g!==f);d.remove()};
+    d.appendChild(x);f.inp=i;f.row=d;box.appendChild(d);
+  });
+}
+function toCanvas(cv,w){const c=document.createElement("canvas");c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext("2d").drawImage(cv,0,0,c.width,c.height);return c}
+const errMsg=e=>{
+  const c=e&&e.code,msg=String((e&&e.message)||"");
+  const t={not_granted:"ยังไม่ได้อนุญาตให้ใช้ Claude",rate_limited:"ใช้ถี่เกินไป รอสักครู่แล้วลองใหม่",images_unavailable:"หน้านี้ส่งรูปให้ AI ไม่ได้",unauthorized:"รหัสเข้าใช้งานไม่ถูกต้อง",
+    http_404:"หาฟังก์ชัน AI บนเว็บไม่เจอ (ต้องอัปโหลดโฟลเดอร์ netlify/functions ไปด้วย)",
+    http_500:"เซิร์ฟเวอร์ยังไม่ได้ตั้ง ANTHROPIC_API_KEY หรือคีย์ไม่ถูกต้อง",
+    http_400:"AI ปฏิเสธคำขอ (อาจเป็นชื่อโมเดลหรือไฟล์ใหญ่เกินไป)",
+    http_429:"ใช้ถี่เกินไปหรือโควตาเต็ม รอสักครู่แล้วลองใหม่",
+    http_529:"AI ไม่ว่างชั่วคราว ลองใหม่อีกครั้ง",
+    http_502:"AI ตอบช้าเกินเวลาที่เว็บกำหนด ลองใหม่อีกครั้ง",
+    http_504:"AI ตอบช้าเกินเวลาที่เว็บกำหนด ลองใหม่อีกครั้ง"}[c];
+  if(t)return t+(e.detail?" ["+e.detail+"]":"");
+  if(/failed to fetch|networkerror|load failed/i.test(msg))return "เชื่อมต่อเซิร์ฟเวอร์ AI ไม่ได้ (ถ้าเปิดไฟล์จากในเครื่อง ปุ่ม AI จะใช้ไม่ได้ ต้องเปิดจากเว็บที่ deploy แล้ว)";
+  if(e instanceof SyntaxError)return "AI ตอบกลับมาในรูปแบบที่อ่านไม่ได้ ลองกดอีกครั้ง";
+  return "AI ทำงานไม่สำเร็จ: "+(msg||c||String(e)).slice(0,140);
+};
+function parseJ(t){t=t.replace(/```json|```/g,"").trim();const k=[t.indexOf("["),t.indexOf("{")].filter(i=>i>=0);return JSON.parse(t.slice(Math.min(...k)))}
+async function callApi(prompt,cvs,code){
+  const h={"content-type":"application/json"};if(code)h["x-access-code"]=code;
+  const body=JSON.stringify({prompt,images:(cvs||[]).slice(0,5).map(c=>toCanvas(c,1200).toDataURL("image/jpeg",.85).split(",")[1])});
+  let r=await fetch("/api/ai",{method:"POST",headers:h,body});
+  if(r.status===404)r=await fetch("/.netlify/functions/ai",{method:"POST",headers:h,body});
+  if(r.status===401){
+    const c=window.prompt("ใส่รหัสเข้าใช้งาน");if(!c)throw{code:"unauthorized"};
+    try{localStorage.setItem("gee_code",c)}catch(e){}
+    return callApi(prompt,cvs,c);
+  }
+  if(!r.ok){let d="";try{d=(await r.text()).replace(/\s+/g," ").slice(0,120)}catch(x){}throw{code:"http_"+r.status,detail:d}}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="",out="";
+  for(;;){
+    const {done,value}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();
+    for(const ln of ls){if(!ln.startsWith("data:"))continue;
+      try{const j=JSON.parse(ln.slice(5));
+        if(j.type==="content_block_delta"&&j.delta&&j.delta.type==="text_delta")out+=j.delta.text;
+        if(j.type==="error")throw{code:"api_error"}}catch(e){if(e.code)throw e}}
+  }
+  return parseJ(out);
+}
+async function ask(prompt,cvs,quick){
+  if(sample){
+    const o={modelTier:quick?"quick":"default"};
+    if(cvs&&cvs.length){
+      const lim=await sample.limits();if(!lim.images)throw{code:"images_unavailable"};
+      o.images=await Promise.all(cvs.slice(0,lim.images.maxCount).map(c=>new Promise(r=>toCanvas(c,1200).toBlob(r,"image/jpeg",.85))));
+    }
+    return sample.json(prompt,o);
+  }
+  let code=null;try{code=localStorage.getItem("gee_code")}catch(e){}
+  return callApi(prompt,cvs,code);
+}
+
+$("scan").onclick=async()=>{
+  if(!pages.length){$("st").textContent="เปิดเอกสารก่อนนะ";return}
+  $("scan").disabled=true;$("st").textContent="AI กำลังอ่านเอกสาร…";
+  try{
+    const n=Math.min(pages.length,5);
+    let nid=1,bid=1;const all=[],allB=[];
+    pages.slice(0,n).forEach((p,i)=>{
+      p.lines=detectLines(p.cv,i);p.lines.forEach(l=>{l.id=nid++;all.push(l)});
+      p.boxes=detectBoxes(i);p.boxes.forEach(q=>{q.id=bid++;allB.push(q)});
+    });
+    const prompt=`ภาพที่แนบคือเอกสาร ${n} หน้า เรียงตามลำดับหน้า (หน้า 1 คือภาพแรก) โปรแกรมตรวจเจอเส้นกรอก (เส้นประ/เส้นขีด) และแปะป้ายสีแดง L<เลข> ไว้เหนือต้นเส้นแต่ละเส้น และตรวจเจอกล่องสี่เหลี่ยมและแปะป้ายสีน้ำเงิน B<เลข> ไว้เหนือกล่อง
+หา "ช่องที่ผู้ใช้ต้องกรอก" ทุกช่อง ตอบเป็น JSON array เท่านั้น ไม่มีข้อความอื่น
+- ช่องที่เขียนลงบนเส้น: {"label":"ชื่อช่อง","type":"text","line":เลขของป้าย L ที่ตรงกับเส้นนั้น (ตัวเลขอย่างเดียว)}
+  ถ้าช่องนั้นไม่มีป้ายเส้นกำกับจริงๆ ให้ใส่ "page":เลขหน้า,"x":0-1000,"y":0-1000 แทน (สัดส่วนของภาพ ซ้ายบน=0,0 จุดที่ควรเริ่มเขียน)
+- กล่องให้ติ๊กถูก: {"label":"ข้อความข้างกล่อง","type":"check","box":เลขของป้าย B ที่ตรงกับกล่องนั้น} ถ้ากล่องนั้นไม่มีป้าย ให้ใส่ "page","x","y" ของจุดกึ่งกลางกล่องแทน
+กติกา:
+1. label ใช้คำจริงที่เขียนในเอกสาร (ข้อความซ้ายหรือเหนือเส้น) ตัดเลขข้อและจุดไข่ปลาออก ให้สั้นและเข้าใจง่าย
+2. ถ้ามีหลายช่องชื่อเหมือนกัน (เช่น ที่อยู่หลายบรรทัด) ให้ต่อท้ายให้ต่างกัน เช่น "ที่อยู่ (บรรทัด 2)"
+3. หนึ่งเส้นหรือหนึ่งกล่องใช้ได้กับช่องเดียว เรียงตามลำดับการอ่านของเอกสาร
+4. ข้ามเส้นที่ใช้คั่นหัวข้อ เส้นตกแต่ง เส้นใต้หัวเรื่อง ลายเซ็นที่ไม่ต้องกรอก และตัวอักษรพิมพ์ที่ไม่ต้องกรอก
+5. ช่องที่ต้องมีทั้งเส้นต่อกันเป็นกล่องเลขทีละหลัก (เช่นเลขบัตรประชาชน) ให้นับเป็นช่องเดียว ใช้พิกัด page,x,y ของจุดเริ่มต้น`;
+    const res=await ask(prompt,pages.slice(0,n).map((p,i)=>annotated(i,p.lines,p.boxes)));
+    fields.forEach(f=>f.it&&f.it.remove());
+    const byId={},byBox={};all.forEach(l=>byId[l.id]=l);allB.forEach(q=>byBox[q.id]=q);
+    fields=(Array.isArray(res)?res:[]).filter(r=>r&&r.label).map(r=>{
+      const base={label:String(r.label),type:r.type==="check"?"check":"text",val:""};
+      const ln=byId[+r.line],bx=byBox[+r.box];
+      if(base.type==="text"&&ln){const h=pages[ln.page].h;return{...base,page:ln.page,x:(ln.x0+4)/W*1000,y:ln.y/h*1000,ly:ln.y}}
+      if(base.type==="check"&&bx){const h=pages[bx.page].h;return{...base,page:bx.page,x:bx.cx/W*1000,y:bx.cy/h*1000,cx:bx.cx,cy:bx.cy}}
+      if(!isFinite(r.x)||!isFinite(r.y))return null;
+      return{...base,page:Math.max(0,(+r.page||1)-1),x:+r.x,y:+r.y};
+    }).filter(f=>f&&f.page<pages.length);
+    renderFields();$("auto").hidden=!fields.length;
+    $("st").textContent=fields.length?`เจอ ${fields.length} ช่อง ลบช่องที่ไม่ต้องใช้ด้วยปุ่ม ✕ ได้`:"ไม่พบช่องกรอก ลองไฟล์ที่ชัดกว่านี้";
+  }catch(e){console.error(e);$("st").textContent=errMsg(e)}
+  $("scan").disabled=false;
+};
+
+$("fill").onclick=async()=>{
+  const txt=$("free").value.trim();if(!txt||!fields.length)return;
+  $("fill").disabled=true;$("st").textContent="AI กำลังกรอกให้…";
+  try{
+    const list=fields.map((f,i)=>({id:i,label:f.label,type:f.type}));
+    const res=await ask(`ช่องในเอกสาร: ${JSON.stringify(list)}
+ข้อมูลจากผู้ใช้:
+${txt}
+
+ตรวจดูว่าแต่ละช่อง "มีข้อมูลในข้อความของผู้ใช้หรือไม่" แล้วแยกใส่เฉพาะช่องที่มีข้อมูล ตอบเป็น JSON object เท่านั้น คีย์คือ id ของช่อง ค่าคือข้อความ (type text) หรือ true/false (type check)
+ช่องไหนไม่มีข้อมูล ให้ข้าม (ไม่ต้องใส่คีย์นั้น) ห้ามเดาหรือแต่งข้อมูลเอง
+กติกาเพิ่ม: คงรูปแบบตัวเลข เบอร์โทร เลขบัตร และวันที่ตามที่ผู้ใช้พิมพ์ ไม่ต้องแปลงปี ถ้ามีช่องชื่อและนามสกุลแยกกันให้แยกให้ ถ้ามีหลายช่องที่คล้ายกัน (เช่น ที่อยู่ติดต่อ กับ ที่อยู่ออกใบกำกับภาษี) ให้ใส่เฉพาะช่องที่ผู้ใช้ระบุชัดเจน ช่องติ๊กให้ true เมื่อข้อความผู้ใช้บ่งชี้ชัดว่าเลือกข้อนั้น`,null,true);
+    let ok=0;
+    fields.forEach((f,i)=>{
+      const v=res&&res[i];
+      if(v===undefined||v===null||v===""||v===false){if(!f.val&&f.row)f.row.classList.add("none");return}
+      ok++;
+      if(f.type==="check"){f.inp.checked=!!v;setField(f,!!v)}
+      else{f.inp.value=String(v);setField(f,String(v))}
+    });
+    $("hideN").hidden=false;
+    $("st").textContent=`กรอก ${ok} ช่อง ส่วนอีก ${fields.length-ok} ช่องที่ไม่มีข้อมูลจะจางลง ลบด้วย ✕ หรือกดซ่อนได้`;
+  }catch(e){console.error(e);$("st").textContent=errMsg(e)}
+  $("fill").disabled=false;
+};
+$("hideN").onclick=()=>$("fields").classList.toggle("hide-none");
+
+/* ---------- export ---------- */
+$("dl").onclick=async()=>{
+  if(!pages.length){alert("ยังไม่มีเอกสาร");return}
+  select(null);$("dl").textContent="กำลังสร้าง…";
+  try{
+    const its=[...document.querySelectorAll(".it.t")].filter(i=>i.style.display!=="none");
+    const used=[...new Set(its.map(i=>i.dataset.font))];
+    await Promise.all(used.flatMap(f=>[document.fonts.load(`16px "${f}"`,"ก"),document.fonts.load(`bold 16px "${f}"`,"ก")]));
+    const {jsPDF}=window.jspdf;let pdf=null;
+    pages.forEach(p=>{
+      const c=document.createElement("canvas");c.width=p.cv.width;c.height=p.cv.height;
+      const x=c.getContext("2d");x.drawImage(p.cv,0,0);x.textBaseline="middle";
+      p.el.querySelectorAll(".it").forEach(it=>{
+        if(it.style.display==="none")return;
+        if(it.classList.contains("c")){x.fillStyle="#fff";x.fillRect(it.offsetLeft*S,it.offsetTop*S,it.offsetWidth*S,it.offsetHeight*S)}
+        else{
+          const d=it.dataset,sz=+d.size,lh=sz*1.3;
+          x.fillStyle=d.color;x.font=`${d.bold==="1"?"bold ":""}${sz*S}px ${stack(d.font)}`;
+          it.querySelector("span").innerText.split("\n").forEach((ln,k)=>
+            x.fillText(ln,(it.offsetLeft+2)*S,(it.offsetTop+2+(k+.5)*lh)*S));
+        }
+      });
+      const fmt=[W,p.h],o=p.h>W?"p":"l";
+      if(!pdf)pdf=new jsPDF({unit:"px",format:fmt,orientation:o,hotfixes:["px_scaling"]});else pdf.addPage(fmt,o);
+      pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,W,p.h);
+    });
+    if(dls)await dls.save({filename:"gee-solar-document.pdf",data:pdf.output("blob")});
+    else pdf.save("gee-solar-document.pdf");
+  }catch(e){if(!e||e.code!=="declined")alert("สร้าง PDF ไม่สำเร็จ")}
+  $("dl").textContent="⬇ ดาวน์โหลด PDF";
+};
+
+/* ---------- tabs / toast / save ---------- */
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
+function tab(n){$("p1").hidden=n!==1;$("p2").hidden=n!==2;$("t1").classList.toggle("on",n===1);$("t2").classList.toggle("on",n===2);if(n===2)listSaved()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+const DB=()=>new Promise((res,rej)=>{const r=indexedDB.open("gee-solar",1);r.onupgradeneeded=()=>r.result.createObjectStore("docs",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const dbDo=async(mode,fn)=>{const d=await DB();return new Promise((res,rej)=>{const t=d.transaction("docs",mode),q=fn(t.objectStore("docs"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+async function snapshot(tpl){
+  const pgs=await Promise.all(pages.map(async p=>({blob:await new Promise(r=>p.cv.toBlob(r,"image/jpeg",.85)),h:p.h})));
+  const its=[];
+  pages.forEach((p,pi)=>p.el.querySelectorAll(".it").forEach(it=>{
+    if(it._f)return;const t=it.classList.contains("t"),tx=t?it.querySelector("span").textContent:"";
+    if(t&&!tx.trim())return;
+    its.push({pi,t,x:it.offsetLeft,y:it.offsetTop,w:it.offsetWidth,h:it.offsetHeight,text:tx,d:t?{...it.dataset}:null});
+  }));
+  const fs=fields.map(f=>{
+    const o={label:f.label,type:f.type,page:f.page,x:f.x,y:f.y,ly:f.ly,cx:f.cx,cy:f.cy,val:tpl?"":f.val};
+    if(!tpl&&f.it&&f.val){o.pos={x:f.it.offsetLeft,y:f.it.offsetTop};o.st={...f.it.dataset}}
+    return o;
+  });
+  return {pgs,its,fs};
+}
+async function saveDoc(){
+  if(!pages.length){toast("ยังไม่มีเอกสารให้บันทึก");return}
+  const tpl=$("tplChk").checked,name=$("docName").value.trim()||"งานไม่มีชื่อ";
+  try{
+    const snap=await snapshot(tpl);
+    if(!curId||tpl!==false&&curId.startsWith("t"))curId=(tpl?"t":"d")+Date.now();
+    await dbDo("readwrite",st=>st.put({id:curId,name,tpl,updated:Date.now(),n:pages.length,...snap}));
+    toast(tpl?"บันทึกเป็นแม่แบบแล้ว":"บันทึกงานแล้ว");listSaved();
+  }catch(e){toast("บันทึกไม่สำเร็จ")}
+}
+$("saveBtn").onclick=saveDoc;$("saveTop").onclick=saveDoc;
+async function listSaved(){
+  const box=$("saved");let all=[];
+  try{all=await dbDo("readonly",st=>st.getAll())||[]}catch(e){box.textContent="เบราว์เซอร์นี้เก็บงานไม่ได้";return}
+  all.sort((a,b)=>b.updated-a.updated);
+  box.innerHTML=all.length?"":'<p class="tip">ยังไม่มีงานที่บันทึกไว้</p>';
+  all.forEach(d=>{
+    const r=document.createElement("div");r.className="sv";
+    r.innerHTML=`<div><b></b><small>${new Date(d.updated).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"})} · ${d.n} หน้า</small></div>`;
+    r.querySelector("b").textContent=d.name;
+    if(d.tpl){const t=document.createElement("span");t.className="tag";t.textContent="แม่แบบ";r.querySelector("b").after(t)}
+    const o=document.createElement("button");o.className="btn sm";o.textContent="เปิด";o.onclick=()=>openDoc(d);
+    const x=document.createElement("button");x.className="btn sm";x.textContent="🗑";
+    x.onclick=async()=>{if(x.dataset.s!=="1"){x.dataset.s="1";x.textContent="แน่ใจ?";setTimeout(()=>{x.dataset.s="";x.textContent="🗑"},2500);return}
+      await dbDo("readwrite",st=>st.delete(d.id));if(curId===d.id)curId=null;listSaved()};
+    r.append(o,x);box.appendChild(r);
+  });
+}
+async function openDoc(d){
+  try{
+    reset();
+    for(const g of d.pgs){const img=new Image();img.src=URL.createObjectURL(g.blob);await img.decode();addPage(img,W,g.h)}
+    d.its.forEach(o=>{
+      const pg=pages[o.pi];if(!pg)return;
+      if(o.t){const it=newItem(pg.el,"t",{x:o.x,y:o.y,text:o.text,font:o.d.font,size:o.d.size,color:o.d.color});if(o.d.bold==="1"){it.dataset.bold="1";styleT(it)}}
+      else{const it=newItem(pg.el,"c",{x:o.x,y:o.y});it.style.width=o.w+"px";it.style.height=o.h+"px"}
+    });
+    fields=d.fs.map(f=>({...f,it:null}));
+    renderFields();
+    fields.forEach(f=>{
+      if(!f.val)return;setField(f,f.val);
+      if(f.it&&f.pos){f.it.style.left=f.pos.x+"px";f.it.style.top=f.pos.y+"px"}
+      if(f.it&&f.st&&f.type==="text"){f.it.dataset.font=f.st.font;f.it.dataset.size=f.st.size;f.it.dataset.color=f.st.color;f.it.dataset.bold=f.st.bold;styleT(f.it)}
+    });
+    curId=d.tpl?null:d.id;$("docName").value=d.name;$("tplChk").checked=false;
+    $("auto").hidden=!fields.length;$("hideN").hidden=!fields.length;
+    $("st").textContent=d.tpl?"เปิดแม่แบบแล้ว พิมพ์ข้อมูลในช่องได้เลย ไม่ต้องเรียก AI":"เปิดงานที่บันทึกไว้แล้ว";
+    tab(1);toast("เปิดงานแล้ว");
+  }catch(e){toast("เปิดงานไม่สำเร็จ")}
+}
+</script>
+</body>
+</html>
